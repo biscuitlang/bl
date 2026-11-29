@@ -265,6 +265,7 @@ struct ast_type_struct {
 	struct ast  *base_type_expr;
 	bool         is_union;
 	bool         is_multi_value;
+	bool         is_packed;
 };
 
 struct ast_type_enum {

@@ -166,8 +166,6 @@ static struct config *load_from_ini(const char *filepath) {
 		}
 
 		if (value) {
-			blog("Add: " STR_FMT " with value: %s", STR_ARG(path), value);
-
 			entry.hash  = strhash(path);
 			entry.value = scdup(&conf->cache, value, strlen(value));
 			tbl_insert(conf->data, entry);

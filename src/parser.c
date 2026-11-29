@@ -398,6 +398,7 @@ struct ast *parse_hash_directive(struct context *ctx, s32 expected_mask, enum ha
 	case HD_COMPTIME:
 	case HD_NO_CACHE:
 	case HD_HOT:
+	case HD_PACKED:
 	case HD_COMPILER: {
 		// only flags
 		return_zone(NULL);
@@ -2248,8 +2249,9 @@ struct ast *parse_type_struct(struct context *ctx) {
 	const bool is_union = tok_struct->sym == SYM_UNION;
 
 	// parse flags
-	u32         accepted       = is_union ? HD_BASE | HD_MAYBE_UNUSED : HD_COMPILER | HD_BASE | HD_MAYBE_UNUSED;
+	u32         accepted       = is_union ? HD_BASE | HD_MAYBE_UNUSED | HD_PACKED : HD_COMPILER | HD_BASE | HD_MAYBE_UNUSED | HD_PACKED;
 	u32         flags          = 0;
+	bool        is_packed      = false;
 	struct ast *base_type_expr = NULL;
 	while (true) {
 		struct ast               *hd_extension;
@@ -2258,6 +2260,8 @@ struct ast *parse_type_struct(struct context *ctx) {
 		if (found == HD_BASE) {
 			bassert(hd_extension);
 			base_type_expr = hd_extension;
+		} else if (found == HD_PACKED) {
+			is_packed = true;
 		} else if (!hash_directive_to_flags(found, &flags)) {
 			break;
 		}
@@ -2284,6 +2288,7 @@ struct ast *parse_type_struct(struct context *ctx) {
 	type_struct->data.type_strct.members        = arena_alloc(ctx->sarr_arena);
 	type_struct->data.type_strct.base_type_expr = base_type_expr;
 	type_struct->data.type_strct.is_union       = is_union;
+	type_struct->data.type_strct.is_packed      = is_packed;
 
 	// parse members
 	struct ast *tmp;

@@ -25,6 +25,7 @@ master
 - Type info reuse now directly mirror compiler internal type caching.
 - Fix static if issues caused by incorrect phi income remmaping.
 - Change module and compiler config format to ini, and migrate all modules to it. Yaml is still supported with deprecation warning.
+- Add support for packed structs using `#packed` directive.
 
 [Modules]
 

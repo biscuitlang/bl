@@ -265,6 +265,7 @@ array_erase_value :: fn (arr: *[..]?T, v: T) bool {
 /// Panic is issued in case the `before_index` is out of range <0, arr.len>.
 ///
 /// Returns index of newly inserted element.
+// @Incomplete 2026-11-28: Should return newly inserted element?
 array_insert :: fn (_arr: *[..]?T, before_index: s64, value: T) s64 {
 	return array_insert_all(_arr, before_index, []T.{ 1, &value });
 }

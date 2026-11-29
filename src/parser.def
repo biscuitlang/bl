@@ -30,4 +30,5 @@
     HD_GEN(HD_SCOPE_PUBLIC, "scope_public", 1 << 28)
     HD_GEN(HD_NO_CACHE, "nocache", 1 << 29)
     HD_GEN(HD_HOT, "hot", 1 << 30)
+    HD_GEN(HD_PACKED, "packed", 1 << 31)
 #endif

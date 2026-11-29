@@ -188,3 +188,41 @@ decl_name_propagation :: fn () #test {
 	test_eq(info_foo.name, "s.{s32}");
 	test_eq(info_Foo.name, "Foo");
 }
+
+// Packing
+
+packed_struct :: fn () #test {
+	S :: struct #packed { // size: 7, align: 1
+		a: u8;  // offset: 0
+		b: u32; // offset: 1
+		c: u16; // offset: 5
+	};
+
+	info :: cast(*TypeInfoStruct) typeinfo(S);
+
+	test_eq(sizeof(S), 7);
+	test_eq(alignof(S), 1);
+	test_eq(info.size_bytes, 7);
+
+	test_eq(info.members[0].offset_bytes, 0);
+	test_eq(info.members[1].offset_bytes, 1);
+	test_eq(info.members[2].offset_bytes, 5);
+}
+
+packed_union :: fn () #test {
+	S :: union #packed { // size: 5, align: 1
+		a: [5]u8;
+		b: u32;
+		c: u16;
+	};
+
+	info :: cast(*TypeInfoStruct) typeinfo(S);
+
+	test_eq(sizeof(S), 5);
+	test_eq(alignof(S), 1);
+	test_eq(info.size_bytes, 5);
+
+	test_eq(info.members[0].offset_bytes, 0);
+	test_eq(info.members[1].offset_bytes, 0);
+	test_eq(info.members[2].offset_bytes, 0);
+}

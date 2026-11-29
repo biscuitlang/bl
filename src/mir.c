@@ -12527,6 +12527,7 @@ struct mir_instr *ast_type_struct(struct context *ctx, struct ast *type_struct) 
 	ast_nodes_t *ast_members    = type_struct->data.type_strct.members;
 	const bool   is_union       = type_struct->data.type_strct.is_union;
 	const bool   is_multi_value = type_struct->data.type_strct.is_multi_value;
+	const bool   is_packed      = type_struct->data.type_strct.is_packed;
 
 	bassert(ast_members);
 	struct ast *ast_base_type = type_struct->data.type_strct.base_type_expr;
@@ -12572,6 +12573,7 @@ struct mir_instr *ast_type_struct(struct context *ctx, struct ast *type_struct) 
 	                                .scope_layer    = ctx->codegen->current_scope_layer,
 	                                .members        = members,
 	                                .is_union       = is_union,
+	                                .is_packed      = is_packed,
 	                                .is_multi_value = is_multi_value);
 }
 
