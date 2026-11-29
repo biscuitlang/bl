@@ -58,6 +58,7 @@ os/posix/pthread
 std/type_utils
 - Add `is_base_of`.
 - Add `enum_to_number_type`.
+- Add `enum_variant_index`.
 
 [Documentation]
 [Deprecated]

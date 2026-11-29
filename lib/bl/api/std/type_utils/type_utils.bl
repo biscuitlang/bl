@@ -94,6 +94,21 @@ enum_variant_value :: fn (T: type #comptime, index: s64) T #inline {
 	return auto info.variants[index].value;
 }
 
+/// Resolve index of the `variant` in enum type `T`. Returns -1 in case variant value was not found in the enum type.
+enum_variant_index :: fn (T: type #comptime, variant: ?TVariant) s32 {
+	info :: cast(*TypeInfoEnum) typeinfo(T);
+	static_assert(info.kind == .ENUM);
+	static_assert(is_enum(TVariant));
+
+	loop i := 0; i < info.variants.len; i += 1 {
+		if info.variants[i].value == cast(s64) variant {
+			return i;
+		}
+	}
+
+	return -1;
+}
+
 /// Returns next enum variant or the first one in case the `current` variant is the last one.
 enum_next_variant :: fn (current: ?T) T #inline {
 	info :: cast(*TypeInfoEnum) typeinfo(current);
