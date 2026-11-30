@@ -34,6 +34,10 @@ COLOR_TYPE_GRAY_ALPHA :: (COLOR_MASK_ALPHA);
 COLOR_TYPE_RGBA :: COLOR_TYPE_RGB_ALPHA;
 COLOR_TYPE_GA   :: COLOR_TYPE_GRAY_ALPHA;
 
+INTERLACE_NONE           :: 0;
+COMPRESSION_TYPE_DEFAULT :: 0;
+FILTER_TYPE_DEFAULT      :: 0;
+
 sig_cmp :: fn (sig: bytep, start: size_t, num_to_check: size_t) s32 #extern "png_sig_cmp";
 create_read_struct :: fn (user_ver: const_charp, errorptr: voidp, error_fn: error_ptr, warn_fn: error_ptr) structp #extern "png_create_read_struct";
 destroy_read_struct :: fn (ptr_ptr: structpp, info_ptr_ptr: infopp, end_info_ptr_ptr: infopp) #extern "png_destroy_read_struct";
@@ -46,3 +50,11 @@ get_IHDR :: fn (ptr: structp, info_ptr: infop, width: *uint_32, height: *uint_32
 read_update_info :: fn (ptr: structp, info_ptr: infop) #extern "png_read_update_info";
 get_rowbytes :: fn (ptr: const_structp, info_ptr: const_infop) size_t #extern "png_get_rowbytes";
 read_image :: fn (ptr: structp, image: bytepp) #extern "png_read_image";
+flush_ptr :: * fn (_1: structp);
+create_write_struct :: fn (user_ver: const_charp, errorptr: voidp, error_fn: error_ptr, warn_fn: error_ptr) structp #extern "png_create_write_struct";
+destroy_write_struct :: fn (ptr_ptr: structpp, info_ptr_ptr: infopp) #extern "png_destroy_write_struct";
+set_write_fn :: fn (ptr: structp, io_ptr: voidp, write_data_fn: rw_ptr, flush_fn: flush_ptr) #extern "png_set_write_fn";
+set_IHDR :: fn (ptr: const_structp, info_ptr: infop, width: uint_32, height: uint_32, bit_depth: s32, color_type: s32, interlace_method: s32, compression_method: s32, filter_method: s32) #extern "png_set_IHDR";
+write_info :: fn (ptr: structp, info_ptr: infop) #extern "png_write_info";
+write_row :: fn (ptr: structp, row: bytep) #extern "png_write_row";
+write_end :: fn (ptr: structp, info_ptr: infop) #extern "png_write_end";
