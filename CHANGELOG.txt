@@ -26,6 +26,8 @@ master
 - Fix static if issues caused by incorrect phi income remmaping.
 - Change module and compiler config format to ini, and migrate all modules to it. Yaml is still supported with deprecation warning.
 - Add support for packed structs using `#packed` directive.
+- Previously PDB generated for shadowed variables in local scope got messed up and debuggers might use invalid address to resolve the value of the variable.
+- Fix missing conversion for alignment passed to LLVMDIBuilderCreateAutoVariable.
 
 [Modules]
 
