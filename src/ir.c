@@ -98,6 +98,10 @@ enum custom_intrinsic_kind {
 
 static enum state emit_inlined_custom_intrinsic(struct context *ctx, struct mir_instr_call *call, enum custom_intrinsic_kind kind);
 
+static inline bool should_emit_block(struct mir_instr_block *block) {
+	return !block->is_unreachable && (block->base.ref_count == MIR_NO_REF_COUNTING || block->base.ref_count > 0);
+}
+
 // =================================================================================================
 // RTTI
 // =================================================================================================
@@ -258,6 +262,7 @@ static inline bool is_initialized(LLVMValueRef constant) {
 
 static inline LLVMBasicBlockRef emit_basic_block(struct context *ctx, struct mir_instr_block *block) {
 	if (!block) return NULL;
+	bassert(should_emit_block(block));
 	LLVMBasicBlockRef llvm_block = NULL;
 	if (!block->base.llvm_value) {
 		llvm_block             = llvm_append_basic_block_in_context(ctx->llvm_cnt, block->owner_fn->llvm_value, block->name);
@@ -726,7 +731,7 @@ void emit_DI_var(struct context *ctx, struct mir_var *var) {
 		bassert(var->llvm_value);
 
 		LLVMMetadataRef llvm_meta =
-		    LLVMDIBuilderCreateAutoVariable(ctx->llvm_di_builder, llvm_scope, name.ptr, (uint64_t)name.len, llvm_file, (u32)location->line, DI_type_init(ctx, var->value.type), false, LLVMDIFlagZero, (u32)var->value.type->alignment);
+		    LLVMDIBuilderCreateAutoVariable(ctx->llvm_di_builder, llvm_scope, name.ptr, (uint64_t)name.len, llvm_file, (u32)location->line, DI_type_init(ctx, var->value.type), false, LLVMDIFlagZero, (u32)var->value.type->alignment * 8);
 
 		LLVMMetadataRef   llvm_expr         = LLVMDIBuilderCreateExpression(ctx->llvm_di_builder, NULL, 0);
 		LLVMMetadataRef   llvm_loc          = llvm_di_builder_create_debug_location(ctx->llvm_cnt, location->line, 0, llvm_scope, NULL);
@@ -3151,15 +3156,21 @@ enum state emit_instr_fn_proto(struct context *ctx, struct mir_instr_fn_proto *f
 	// External functions does not have any body block.
 	if (isnotflag(fn->flags, FLAG_EXTERN) && isnotflag(fn->flags, FLAG_INTRINSIC)) {
 		if (ctx->generate_debug_info) emit_DI_fn(ctx, fn);
-		// Generate all blocks in the function body.
-		struct mir_instr_block *block = fn->entry_block;
-		while (block) {
+		// I. Precreate LLVM basic blocks, original implementation did this in a single loop and block were emitted lazily,
+		//    however PDB debug info requires exact order so it can map local variables with the same name properly.
+		for (struct mir_instr_block *block = fn->entry_block; block; block = (struct mir_instr_block *)block->base.next) {
 			bassert(block->base.kind == MIR_INSTR_BLOCK);
-			if (!block->is_unreachable && (block->base.ref_count == MIR_NO_REF_COUNTING || block->base.ref_count > 0)) {
-				const enum state s = emit_instr(ctx, &block->base);
-				if (s != STATE_PASSED) babort("Postpone for whole block is not supported!");
-			}
-			block = (struct mir_instr_block *)block->base.next;
+
+			if (!should_emit_block(block)) continue;
+			emit_basic_block(ctx, block);
+		}
+
+		// II. Generate block content.
+		for (struct mir_instr_block *block = fn->entry_block; block; block = (struct mir_instr_block *)block->base.next) {
+			if (!should_emit_block(block)) continue;
+
+			const enum state s = emit_instr(ctx, &block->base);
+			if (s != STATE_PASSED) babort("Postpone for whole block is not supported!");
 		}
 	}
 
